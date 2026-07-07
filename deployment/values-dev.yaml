@@ -1,0 +1,47 @@
+# dev environment values. Deploy with:
+#   helm upgrade --install mco-databricks-api deployment/ -f deployment/values-dev.yaml -n mco-databricks-api-dev
+# Jenkins overrides image.tag per build via --set image.tag=<git-sha>.
+
+namespace: mco-databricks-api-dev
+
+replicaCount: 1
+
+image:
+  repository: myregistry.azurecr.io/mco-databricks-api
+  tag: dev-latest
+  pullPolicy: IfNotPresent
+
+serviceAccount:
+  name: mco-databricks-api
+  # Azure AD app registration used for Workload Identity Federation - see
+  # README.md "Why Workload Identity Federation" section.
+  azureClientId: "<AZURE_AD_APPLICATION_CLIENT_ID_DEV>"
+  azureTenantId: "<AZURE_AD_TENANT_ID>"
+
+config:
+  databricksHost: "https://adb-xxxxxxxxxxxxxxxx.xx.azuredatabricks.net"
+  defaultSqlWarehouseId: ""
+  logLevel: "DEBUG"
+  # External API Route hostname, reached by the user's browser for the
+  # embedded Swagger UI (see README.md "Streamlit UI: two pages"). Leave
+  # blank until the route.apiHost below is known, then fill in to match.
+  publicApiBaseUrl: "https://mco-databricks-api-api-dev.apps.<cluster-domain>"
+  pingfed:
+    jwksUrl: "https://pingfed-dev.example.com/pf/JWKS"
+    issuer: "https://pingfed-dev.example.com"
+    audience: "mco-databricks-api"
+    requiredScope: ""
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 256Mi
+  limits:
+    cpu: "1"
+    memory: 512Mi
+
+route:
+  # Leave blank to let OpenShift auto-generate a hostname; set explicitly to
+  # get a predictable URL (and keep config.publicApiBaseUrl in sync with apiHost).
+  apiHost: ""
+  uiHost: ""

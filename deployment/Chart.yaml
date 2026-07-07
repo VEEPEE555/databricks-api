@@ -1,0 +1,6 @@
+apiVersion: v2
+name: mco-databricks-api
+description: FastAPI + Streamlit app that triggers Azure Databricks work, deployed to Azure Red Hat OpenShift (ARO)
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

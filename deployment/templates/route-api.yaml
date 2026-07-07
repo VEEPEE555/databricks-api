@@ -1,0 +1,17 @@
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: {{ include "mco-databricks-api.fullname" . }}-api
+  namespace: {{ .Values.namespace }}
+spec:
+  {{- if .Values.route.apiHost }}
+  host: {{ .Values.route.apiHost }}
+  {{- end }}
+  to:
+    kind: Service
+    name: {{ include "mco-databricks-api.fullname" . }}
+  port:
+    targetPort: http-api
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect

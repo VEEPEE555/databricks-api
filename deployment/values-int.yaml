@@ -1,0 +1,40 @@
+# int (integration test) environment values. Deploy with:
+#   helm upgrade --install mco-databricks-api deployment/ -f deployment/values-int.yaml -n mco-databricks-api-int
+# Jenkins overrides image.tag per build via --set image.tag=<git-sha>.
+
+namespace: mco-databricks-api-int
+
+replicaCount: 1
+
+image:
+  repository: myregistry.azurecr.io/mco-databricks-api
+  tag: int-latest
+  pullPolicy: IfNotPresent
+
+serviceAccount:
+  name: mco-databricks-api
+  azureClientId: "<AZURE_AD_APPLICATION_CLIENT_ID_INT>"
+  azureTenantId: "<AZURE_AD_TENANT_ID>"
+
+config:
+  databricksHost: "https://adb-xxxxxxxxxxxxxxxx.xx.azuredatabricks.net"
+  defaultSqlWarehouseId: ""
+  logLevel: "INFO"
+  publicApiBaseUrl: "https://mco-databricks-api-api-int.apps.<cluster-domain>"
+  pingfed:
+    jwksUrl: "https://pingfed-int.example.com/pf/JWKS"
+    issuer: "https://pingfed-int.example.com"
+    audience: "mco-databricks-api"
+    requiredScope: ""
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 256Mi
+  limits:
+    cpu: "1"
+    memory: 512Mi
+
+route:
+  apiHost: ""
+  uiHost: ""

@@ -1,0 +1,4 @@
+-r backend.txt
+-r frontend.txt
+pytest==8.3.3
+pytest-mock==3.14.0

@@ -1,0 +1,42 @@
+# prod environment values. Deploy with:
+#   helm upgrade --install mco-databricks-api deployment/ -f deployment/values-prod.yaml -n mco-databricks-api-prod
+# Jenkins overrides image.tag per release via --set image.tag=<release-tag>
+# (prod should deploy an immutable, previously-verified tag - not a floating
+# "latest").
+
+namespace: mco-databricks-api-prod
+
+replicaCount: 3
+
+image:
+  repository: myregistry.azurecr.io/mco-databricks-api
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+serviceAccount:
+  name: mco-databricks-api
+  azureClientId: "<AZURE_AD_APPLICATION_CLIENT_ID_PROD>"
+  azureTenantId: "<AZURE_AD_TENANT_ID>"
+
+config:
+  databricksHost: "https://adb-xxxxxxxxxxxxxxxx.xx.azuredatabricks.net"
+  defaultSqlWarehouseId: ""
+  logLevel: "INFO"
+  publicApiBaseUrl: "https://mco-databricks-api-api.apps.<cluster-domain>"
+  pingfed:
+    jwksUrl: "https://pingfed.example.com/pf/JWKS"
+    issuer: "https://pingfed.example.com"
+    audience: "mco-databricks-api"
+    requiredScope: ""
+
+resources:
+  requests:
+    cpu: 500m
+    memory: 512Mi
+  limits:
+    cpu: "2"
+    memory: 1Gi
+
+route:
+  apiHost: ""
+  uiHost: ""

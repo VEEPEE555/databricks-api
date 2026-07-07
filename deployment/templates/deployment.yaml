@@ -1,0 +1,56 @@
+# Single pod, single container running both services: FastAPI backend and
+# Streamlit UI, started together by entrypoint.sh (see Dockerfile at repo
+# root). If either process dies, the container exits and Kubernetes/
+# OpenShift restarts the pod.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "mco-databricks-api.fullname" . }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: {{ include "mco-databricks-api.fullname" . }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ include "mco-databricks-api.fullname" . }}
+  template:
+    metadata:
+      labels:
+        app: {{ include "mco-databricks-api.fullname" . }}
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: {{ .Values.serviceAccount.name }}
+      containers:
+        - name: app
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http-api
+              containerPort: 8000
+            - name: http-ui
+              containerPort: 8501
+          envFrom:
+            - configMapRef:
+                name: {{ include "mco-databricks-api.fullname" . }}-config
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http-api
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http-api
+            initialDelaySeconds: 10
+            periodSeconds: 20

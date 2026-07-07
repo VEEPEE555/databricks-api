@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "mco-databricks-api.fullname" . }}-config
+  namespace: {{ .Values.namespace }}
+data:
+  # Azure Databricks workspace URL
+  DATABRICKS_HOST: {{ .Values.config.databricksHost | quote }}
+  # Optional: SQL warehouse used by SQL-execute requests that omit warehouse_id
+  DEFAULT_SQL_WAREHOUSE_ID: {{ .Values.config.defaultSqlWarehouseId | quote }}
+  LOG_LEVEL: {{ .Values.config.logLevel | quote }}
+  # Both services run in the same container, so plain localhost reaches the backend.
+  BACKEND_URL: "http://localhost:8000"
+  # Backend as reached by the user's *browser* (for the embedded Swagger UI
+  # on the API Reference page). Must be the external API Route hostname from
+  # route-api.yaml (route.apiHost) - the browser is outside the pod.
+  PUBLIC_API_BASE_URL: {{ .Values.config.publicApiBaseUrl | quote }}
+
+  # Inbound auth: PingFederate JWKS used to validate bearer tokens on every
+  # /api/v1/databricks/* call. Token acquisition happens on the caller's side.
+  PINGFED_JWKS_URL: {{ .Values.config.pingfed.jwksUrl | quote }}
+  PINGFED_ISSUER: {{ .Values.config.pingfed.issuer | quote }}
+  PINGFED_AUDIENCE: {{ .Values.config.pingfed.audience | quote }}
+  PINGFED_REQUIRED_SCOPE: {{ .Values.config.pingfed.requiredScope | quote }}

@@ -1,0 +1,12 @@
+# Databricks-inspired palette: signature red/orange accent, navy text, light
+# neutral backgrounds - matches the Databricks workspace UI's look and feel.
+[theme]
+base = "light"
+primaryColor = "#FF3621"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F9F7F4"
+textColor = "#1B3139"
+font = "sans serif"
+
+[browser]
+gatherUsageStats = false
